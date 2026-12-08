@@ -6,6 +6,24 @@ die enthaltenen Plugin-Versionen; jede Version hat dort den Tag
 `<plugin>-v<version>`. Die Zips heißen nach Plugin, Zielprogramm, Version und
 Releasedatum, etwa `gisloader_archicad-28_v0.1.15_2026-11-08.zip`.
 
+## 8. Dezember 2026
+
+Neue Programmversionen (ADR 0008).
+
+- Archicad 0.1.16: für Archicad 30 (DevKit 30.3000); Archicad 29 wird
+  ausgelassen, 28 nicht mehr unterstützt (letzte Version dafür 0.1.15). macOS ab
+  14.1. Geprüft in Archicad 30: Import „Aachen Süd“ mit 502 Morphs, 143
+  Schraffuren, 460 Hotspots auf 13 Ebenen; Palette lädt die Web-App. Windows-`.apx`
+  aus dem CI-Build (Toolset v143), unter Windows noch nicht ausprobiert.
+- Rhino 0.1.17: auch für Rhino 9, je Version ein Paket
+  (`gisloader-0.1.17-rh8-any.yak`, `…-rh9-any.yak`). Behoben: die Benutzertexte
+  `gisloader_export_id` und `attribution` fehlten an den importierten Objekten.
+- Blender 0.1.17: Einzelpunkte werden auch dann zu Empties, wenn der
+  glTF-Importer sie als Punktwolken-Objekt anlegt (Blender 5.3). Geprüft in 5.3.1,
+  5.2.5 LTS, 5.1, 4.2 und 3.6.
+- Cinema 4D 0.1.16 unverändert, jetzt für 2025 bis 2027 (in 2027 geprüft, OBJ
+  und GLB).
+
 ## 6. November 2026
 
 Alle Plugins verstehen die neue Export-Ebene „ALKIS Detail“ (NRW) und die

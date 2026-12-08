@@ -12,7 +12,7 @@ an der Szene in der Form von BlenderGIS (`crs`, `crsx`, `crsy`).
 bl_info = {
     "name": "gisloader",
     "author": "gisloader",
-    "version": (0, 1, 14),
+    "version": (0, 1, 17),
     "blender": (3, 6, 0),
     "location": "3D-Ansicht › Seitenleiste (N) › gisloader",
     "description": "Exporte von gisloader abholen und mit Georeferenz importieren",
@@ -37,7 +37,7 @@ from bpy.props import BoolProperty, CollectionProperty, EnumProperty, FloatPrope
 from mathutils import Matrix
 
 ADDON_ID = __package__ or __name__
-ADDON_VERSION = "0.1.16"
+ADDON_VERSION = "0.1.17"
 DEFAULT_SERVER = "https://gisloader.ampsrvr.xyz"
 # Blender-Instanzen nehmen den ersten freien Port ab 47800 (bis +9); Cinema 4D ab 47810.
 BRIDGE_PORT_SPAN = 10
@@ -443,7 +443,12 @@ def _points_to_empties(objs):
     """
     n = 0
     for o in list(objs):
-        if o.type != "MESH" or len(o.data.vertices) != 1 or len(o.data.edges) or len(o.data.polygons):
+        if o.type == "MESH" and len(o.data.vertices) == 1 and not len(o.data.edges) and not len(o.data.polygons):
+            co = o.data.vertices[0].co
+        elif o.type == "POINTCLOUD" and len(o.data.points) == 1:
+            # Neuere glTF-Importer (Blender 5.3) können Punkte als Punktwolken-Objekt anlegen.
+            co = o.data.points[0].co
+        else:
             continue
         e = bpy.data.objects.new(o.name, None)
         e.empty_display_type = "SPHERE"
@@ -451,14 +456,14 @@ def _points_to_empties(objs):
         for c in o.users_collection:
             c.objects.link(e)
         e.parent = o.parent
-        e.matrix_world = Matrix.Translation(o.matrix_world @ o.data.vertices[0].co)
+        e.matrix_world = Matrix.Translation(o.matrix_world @ co)
         for k in o.keys():
             e[k] = o[k]
-        mesh = o.data
+        data = o.data
         name = o.name
         bpy.data.objects.remove(o, do_unlink=True)
-        if mesh.users == 0:
-            bpy.data.meshes.remove(mesh)
+        if data.users == 0:
+            (bpy.data.meshes if isinstance(data, bpy.types.Mesh) else bpy.data.pointclouds).remove(data)
         e.name = name
         n += 1
     return n

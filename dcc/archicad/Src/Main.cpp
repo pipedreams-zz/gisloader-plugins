@@ -1,4 +1,4 @@
-// gisloader für Archicad 28: Menü „gisloader“ mit Palette (eingebettete Web-App)
+// gisloader für Archicad 30: Menü „gisloader“ mit Palette (eingebettete Web-App)
 // und Sprung in den Browser. Aufbau nach dem DevKit-Beispiel Browser_Control.
 
 #include "APIEnvir.h"

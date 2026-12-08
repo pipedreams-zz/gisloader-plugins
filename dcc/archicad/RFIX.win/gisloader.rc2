@@ -1,11 +1,10 @@
 /* *****************************************************************************
 // gisloader für Archicad: Windows-Ressourcen. Die aus RINT/*.grc und RFIX/*.grc
-// erzeugten .rc2 (ResConv, Ordner ResourceObjects) müssen hier eingebunden
-// werden, sonst fehlen MDID, Menü und Palette in der .apx und Archicad meldet
-// „weder ein Add-On noch Veraltetes“.
+// erzeugten .rc2 (ResConv, Ordner ResourceObjects) bindet CompileResources.py
+// aus dem DevKit 30 selbst ein: es schreibt gisloader.gen.res.rc2 mit einem
+// #include je erzeugter .rc2 und hängt diese Datei an. Ein eigenes #include
+// hier würde MDID, Menü und Palette doppelt anlegen. Fehlen sie ganz, meldet
+// Archicad „weder ein Add-On noch Veraltetes“ (siehe README, 0.1.14).
 // ****************************************************************************/
-
-#include "gisloader.grc.rc2"
-#include "gisloaderFix.grc.rc2"
 
 1	ICON	LOADONCALL MOVEABLE IMPURE	ACAP.ico

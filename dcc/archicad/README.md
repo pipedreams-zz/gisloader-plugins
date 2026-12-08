@@ -1,6 +1,6 @@
-# gisloader-Add-on für Archicad 28 (Entwicklerhinweise)
+# gisloader-Add-on für Archicad 30 (Entwicklerhinweise)
 
-Natives Add-on (C++, Archicad API DevKit 28). Die Benutzeranleitung steht in
+Natives Add-on (C++20, Archicad API DevKit 30.3000). Die Benutzeranleitung steht in
 `docs/dcc/archicad.md`; hier stehen Aufbau, Build und Schnittstellen.
 
 ## Aufbau
@@ -47,7 +47,7 @@ macOS (Xcode, CMake, DevKit über `AC_API_DEVKIT_DIR`):
 
 ```bash
 cd dcc/archicad
-cmake -B build -G Xcode -DAC_API_DEVKIT_DIR=/Pfad/API.Development.Kit.MAC.28.4001
+cmake -B build -G Xcode -DAC_API_DEVKIT_DIR=/Pfad/API.Development.Kit.MAC.30.3000
 cmake --build build --config Release
 ```
 
@@ -56,12 +56,12 @@ Ergebnis `build/Release/gisloader.bundle` (universell). Ein Testbuild mit
 (JavaScript in der Palette ausführen); er fehlt im ausgelieferten Bundle.
 
 Windows: der Workflow `.github/workflows/archicad-windows.yml` lädt das
-Windows-DevKit 28.4001 aus dem öffentlichen Graphisoft-Release
+Windows-DevKit 30.3000 aus dem öffentlichen Graphisoft-Release
 (`GRAPHISOFT/archicad-api-devkit`), baut mit Visual Studio 2022 und Toolset
-v142 und legt `gisloader.apx` als Artefakt ab. Lokal:
+v143 und legt `gisloader.apx` als Artefakt ab. Lokal:
 
 ```bat
-cmake -S dcc\archicad -B dcc\archicad\build -G "Visual Studio 17 2022" -A x64 -T v142 -DAC_API_DEVKIT_DIR=C:\Pfad\API.Development.Kit.WIN.28.4001
+cmake -S dcc\archicad -B dcc\archicad\build -G "Visual Studio 17 2022" -A x64 -T v143 -DAC_API_DEVKIT_DIR=C:\Pfad\API.Development.Kit.WIN.30.3000
 cmake --build dcc\archicad\build --config Release
 ```
 
@@ -103,6 +103,22 @@ Antwort: `{"ok": true, "message": "254 Morph(s), 78 Polylinie(n) angelegt, 0 üb
 
 ## Stand
 
+- 8. Dezember 2026, 0.1.16 (noch nicht veröffentlicht): Umstellung auf Archicad 30
+     (DevKit 30.3000); Archicad 29 wird ausgelassen, 28 nicht mehr gebaut. Quellen
+     unverändert übersetzbar, Änderungen nur am Build: C++20, GSNew.hpp/GSMalloc.hpp
+     per `-include` (GSRoot-Allokatoren wie im DevKit-Beispiel), Ressourcen-Compiler
+     aus `Examples/Browser_Control/Tools` (neue Argumente, Buildnummer
+     `AC_API_DEVKIT_BUILDNUM`), nur `*.framework`/`*.dylib` linken, Symbol
+     `ArchiCADPlugin.icns` selbst kopieren, Zielversion macOS 14.1 (Archicad 30),
+     Windows Toolset v143. `RFIX.win/gisloader.rc2` bindet die erzeugten `.rc2` nicht
+     mehr ein, das macht `CompileResources.py` jetzt selbst. Mac-Build mit Xcode 27.2
+     (universell). Archicad 30 (GER) lädt das Bundle (Protokoll: `CheckEnvironment`,
+     `RegisterInterface: Menü 0`). Test über `gisloader.ImportFile` mit dem Export
+     „Aachen Süd“ in ein leeres Projekt aus der INT-Vorlage: 502 Morphs, 6 Polylinien,
+     143 Schraffuren, 460 Hotspots, 460 Nummern, 0 übersprungen, 13 Ebenen,
+     9 Oberflächen (21 s); Grundriss per Bildschirmfoto geprüft, Palette lädt die
+     Web-App. Windows-Build nur über den Workflow.
+
 - 7. November 2026, 0.1.15 (noch nicht veröffentlicht): Schraffuren im Lageplan
      mit Kontur und Farbe je Abschnitt, Zeichenreihenfolge nach Rang, Linien im
      Stift ihrer Farbe, Zoom auf den Ausschnitt. Sichtprüfung per Bildschirmfoto
@@ -114,7 +130,7 @@ Antwort: `{"ok": true, "message": "254 Morph(s), 78 Polylinie(n) angelegt, 0 üb
 
 - 6. November 2026, 0.1.15: ALKIS Detail und `Plan_2D` (siehe Aufbau). Mac-Build
      mit Xcode 27.2; Zielversion macOS 12 statt 11, weil Xcode 27 11.0 nicht mehr
-     annimmt (Archicad 28 braucht ohnehin macOS 12). Test über `gisloader.ImportFile`
+     annimmt (das damalige Ziel Archicad 28 brauchte ohnehin macOS 12). Test über `gisloader.ImportFile`
      mit einem Export vom Münsterplatz Aachen in ein leeres Projekt aus der
      INT-Vorlage: 625 Morphs, 16 Polylinien, 150 Schraffuren, 972 Hotspots,
      952 Nummern, 0 übersprungen, 9 Ebenen. Die JSON-Schnittstelle von Archicad

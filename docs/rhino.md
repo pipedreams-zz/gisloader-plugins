@@ -1,7 +1,7 @@
-# gisloader für Rhino 8
+# gisloader für Rhino 8 und 9
 
-Das Plugin holt Exporte deines gisloader-Kontos nach Rhino 8 (Windows und
-macOS): jede GLB wird importiert, die Objekte landen auf einer Ebene
+Das Plugin holt Exporte deines gisloader-Kontos nach Rhino 8 und 9 (Windows
+und macOS): jede GLB wird importiert, die Objekte landen auf einer Ebene
 „gisloader · Ort“, die Georeferenz steht als Dokumenttexte und als
 EarthAnchorPoint.
 
@@ -82,10 +82,12 @@ unter `tex/`. Die Bauteilebenen (Dach, Wand) folgen dem Objektnamen.
 
 ## Installation
 
-Voraussetzung: Rhino 8 (Python 3). Das Plugin ist ein Rhino-Paket (`.yak`).
+Voraussetzung: Rhino 8 oder 9 (Python 3). Das Plugin ist ein Rhino-Paket
+(`.yak`), je Rhino-Version eine Datei mit derselben Versionsnummer.
 
-1. Paketdatei `gisloader-<version>-rh8-any.yak` von der
-   [Plugin-Seite](/plugins) laden (sie liegt auch in der Zip unter `dist/`).
+1. Paketdatei laden: `gisloader-<version>-rh8-any.yak` für Rhino 8,
+   `gisloader-<version>-rh9-any.yak` für Rhino 9, von der
+   [Plugin-Seite](/plugins) (beide liegen auch in der Zip unter `dist/`).
 2. Installieren: die `.yak`-Datei in das Rhino-Fenster ziehen, oder
    `_PackageManager` öffnen und die Datei wählen. Rhino neu starten.
 3. Befehl `gisloader` eingeben. Für die Brücke ab Start: Optionen › Allgemein ›

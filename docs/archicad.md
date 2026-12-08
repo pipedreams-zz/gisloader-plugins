@@ -1,4 +1,4 @@
-# gisloader für Archicad 28
+# gisloader für Archicad 30
 
 Das Add-on bringt die gisloader-Web-App als Palette in Archicad. Fertige
 Exporte übernimmst du von dort mit einem Klick als Morph-Elemente auf eigenen
@@ -73,13 +73,14 @@ Georeferenz des Ausschnitts.
 
 ## Installation
 
-Voraussetzung: Archicad 28 (macOS universell, Windows x64). Die Zip enthält
+Voraussetzung: Archicad 30 (macOS 14.1 oder neuer, universell; Windows x64).
+Frühere Archicad-Versionen (28, 29) unterstützt das Add-on nicht mehr. Die Zip enthält
 `gisloader.bundle` für macOS und `win/gisloader.apx` für Windows.
 
 1. Zip von der [Plugin-Seite](/plugins) laden und entpacken.
 2. macOS: `gisloader.bundle` nach
-   `/Applications/Graphisoft/Archicad 28/Add-Ons/` kopieren. Windows:
-   `gisloader.apx` nach `C:\Program Files\Graphisoft\Archicad 28\Add-Ons\`.
+   `/Applications/Graphisoft/Archicad 30/Add-Ons/` kopieren. Windows:
+   `gisloader.apx` nach `C:\Program Files\Graphisoft\Archicad 30\Add-Ons\`.
    Alternativ in Archicad unter Optionen › Add-On-Manager hinzufügen.
 3. Archicad starten. Menü **gisloader › gisloader-Palette**.
 

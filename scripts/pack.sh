@@ -36,8 +36,8 @@ Release vom ${DATE}.
 | --- | --- | --- | --- |
 | Blender | $BLENDER | blender-v$BLENDER | $F_BLENDER |
 | Cinema 4D | $C4D | cinema4d-v$C4D | $F_C4D |
-| Rhino 8 | $RHINO | rhino-v$RHINO | $F_RHINO, gisloader-$RHINO+*.yak |
-| Archicad 28 | $ARCHICAD | archicad-v$ARCHICAD | $F_ARCHICAD (macOS-Bundle und Windows-.apx) |
+| Rhino 8 und 9 | $RHINO | rhino-v$RHINO | $F_RHINO, gisloader-$RHINO-rh8-any.yak, gisloader-$RHINO-rh9-any.yak |
+| Archicad 30 | $ARCHICAD | archicad-v$ARCHICAD | $F_ARCHICAD (macOS-Bundle und Windows-.apx) |
 
 Jedes Plugin zählt seine Version eigenständig; der Tag \`<plugin>-v<version>\` zeigt auf das erste Release mit dieser Version. Was sich geändert hat, steht in [docs/CHANGELOG.md](docs/CHANGELOG.md). Anleitungen unter docs/.
 EOF

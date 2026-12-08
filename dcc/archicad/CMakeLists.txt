@@ -1,13 +1,14 @@
-# gisloader-Add-on für Archicad 28. Aufbau nach dem DevKit-Beispiel Browser_Control:
+# gisloader-Add-on für Archicad 30. Aufbau nach dem DevKit-Beispiel Browser_Control:
 # Palette mit eingebettetem Browser (Web-App), JavaScript-Brücke nach C++, Import als Morph-Elemente.
 # Bauen: cmake -B build -G Xcode && cmake --build build --config Release
-cmake_minimum_required (VERSION 3.16)
+cmake_minimum_required (VERSION 3.19)
 
 function (SetCompilerOptions target)
-	target_compile_features (${target} PUBLIC cxx_std_17)
+	# DevKit 30 (wie 29) verlangt C++20.
+	target_compile_features (${target} PUBLIC cxx_std_20)
 	target_compile_options (${target} PUBLIC "$<$<CONFIG:Debug>:-DDEBUG>")
 	if (WIN32)
-		target_compile_options (${target} PUBLIC /W3 /WX /wd4996 /Zc:wchar_t-)
+		target_compile_options (${target} PUBLIC /W3 /WX /wd4996 /wd4499 /Zc:wchar_t- /EHsc -D_CRT_SECURE_NO_WARNINGS)
 	else ()
 		target_compile_options (${target} PUBLIC -Wall -Werror -fvisibility=hidden
 			-Wno-multichar
@@ -25,6 +26,8 @@ function (SetCompilerOptions target)
 			-Wno-unused-value
 			-Wno-switch
 			-Wno-deprecated
+			-Wno-non-c-typedef-for-linkage
+			-Wno-uninitialized-const-reference
 			-Wno-shorten-64-to-32)
 	endif ()
 endfunction ()
@@ -54,11 +57,12 @@ get_filename_component (CMAKE_CURRENT_FOLDER_NAME "${CMAKE_CURRENT_LIST_DIR}" NA
 set (CMAKE_SUPPRESS_REGENERATION 1)
 set (CMAKE_CONFIGURATION_TYPES Debug;Release;RelWithDebInfo)
 if (WIN32)
-	set (CMAKE_GENERATOR_TOOLSET v142)
+	# DevKit 30: GSRoot/Definitions.hpp verlangt VC++ 2022, Toolset v143.
+	set (CMAKE_GENERATOR_TOOLSET v143)
 	set (CMAKE_MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
 else ()
-	# Archicad 28 braucht macOS 12; Xcode 27 baut nicht mehr für 11.0.
-	set (CMAKE_OSX_DEPLOYMENT_TARGET 12.0)
+	# Archicad 30 braucht macOS 14.1 (LSMinimumSystemVersion der DevKit-Frameworks).
+	set (CMAKE_OSX_DEPLOYMENT_TARGET 14.1)
 	if (CMAKE_GENERATOR STREQUAL Xcode)
 		set (CMAKE_OSX_ARCHITECTURES "$(ARCHS_STANDARD)" CACHE INTERNAL "" FORCE)
 		set (CMAKE_XCODE_ATTRIBUTE_ONLY_ACTIVE_ARCH "NO")
@@ -68,8 +72,10 @@ endif ()
 if (DEFINED ENV{AC_API_DEVKIT_DIR})
 	set (AC_API_DEVKIT_DIR "$ENV{AC_API_DEVKIT_DIR}" CACHE PATH "API DevKit directory.")
 else ()
-	set (AC_API_DEVKIT_DIR "/Users/amp/Documents/coding/rtx.ai/sdk/API.Development.Kit.MAC.28.4001" CACHE PATH "API DevKit directory.")
+	set (AC_API_DEVKIT_DIR "/Users/amp/Documents/coding/rdtx.ai/sdk/API.Development.Kit.MAC.30.3000" CACHE PATH "API DevKit directory.")
 endif ()
+# Buildnummer des DevKits (30.3000 → 3000); CompileResources.py braucht sie für ResConv.
+set (AC_API_DEVKIT_BUILDNUM "3000" CACHE STRING "API DevKit build number.")
 set (AC_ADDON_NAME "gisloader" CACHE STRING "Add-On name.")
 set (AC_ADDON_LANGUAGE "INT" CACHE STRING "Add-On language code.")
 
@@ -80,6 +86,9 @@ if (EXISTS ${ACAPINC_FILE_LOCATION})
 	string (REGEX MATCHALL "#define[ \t]+ServerMainVers_([0-9][0-9])" VersionList ${ACAPIncContent})
 	set (ARCHICAD_VERSION ${CMAKE_MATCH_1})
 	message (STATUS "Archicad Version: ${ARCHICAD_VERSION}")
+	if (NOT ARCHICAD_VERSION EQUAL 30)
+		message (FATAL_ERROR "gisloader wird für Archicad 30 gebaut, das DevKit ist für ${ARCHICAD_VERSION}.")
+	endif ()
 else ()
 	message (FATAL_ERROR "Failed to detect Archicad version, please check the value of the AC_API_DEVKIT_DIR variable.")
 endif ()
@@ -128,14 +137,23 @@ add_custom_target (
 
 get_filename_component (AddOnSourcesFolderAbsolute "${CMAKE_CURRENT_LIST_DIR}/${AddOnSourcesFolder}" ABSOLUTE)
 get_filename_component (AddOnResourcesFolderAbsolute "${CMAKE_CURRENT_LIST_DIR}/${AddOnResourcesFolder}" ABSOLUTE)
-get_filename_component (APIDevKitToolsFolderAbsolute "${AC_API_DEVKIT_DIR}/Support/Tools" ABSOLUTE)
+# Seit DevKit 29 liegt der Ressourcen-Compiler nicht mehr unter Support/Tools, sondern bei
+# den Beispielen (Tools/CompileResources.py samt JsonToGrcConverter). Er erwartet den
+# Support-Ordner als DevKit-Pfad.
+get_filename_component (APIDevKitToolsFolderAbsolute "${AC_API_DEVKIT_DIR}/Examples/Browser_Control/Tools" ABSOLUTE)
+get_filename_component (APIDevKitSupportAbsolute "${AC_API_DEVKIT_DIR}/Support" ABSOLUTE)
+if (NOT EXISTS "${APIDevKitToolsFolderAbsolute}/CompileResources.py")
+	message (FATAL_ERROR "CompileResources.py fehlt unter ${APIDevKitToolsFolderAbsolute}.")
+endif ()
+find_package (Python3 3.10 REQUIRED COMPONENTS Interpreter)
+set (CompileResourcesArgs "${AC_ADDON_NAME}" "${AC_ADDON_LANGUAGE}" "${AC_ADDON_LANGUAGE}" "${ARCHICAD_VERSION}" "${AC_API_DEVKIT_BUILDNUM}" "${APIDevKitSupportAbsolute}" "${AddOnSourcesFolderAbsolute}" "${AddOnResourcesFolderAbsolute}" "${ResourceObjectsDir}")
 if (WIN32)
 	add_custom_command (
 		OUTPUT "${ResourceObjectsDir}/AddOnResources.stamp"
 		DEPENDS ${AddOnResourceFiles} ${AddOnImageFiles}
 		COMMENT "Compiling resources..."
 		COMMAND ${CMAKE_COMMAND} -E make_directory "${ResourceObjectsDir}"
-		COMMAND python "${APIDevKitToolsFolderAbsolute}/CompileResources.py" "${AC_ADDON_LANGUAGE}" "${AC_API_DEVKIT_DIR}" "${AddOnSourcesFolderAbsolute}" "${AddOnResourcesFolderAbsolute}" "${ResourceObjectsDir}" "${ResourceObjectsDir}/${AC_ADDON_NAME}.res"
+		COMMAND ${Python3_EXECUTABLE} "${APIDevKitToolsFolderAbsolute}/CompileResources.py" ${CompileResourcesArgs} "${ResourceObjectsDir}/${AC_ADDON_NAME}.res" --permissiveLocalization
 		COMMAND ${CMAKE_COMMAND} -E touch "${ResourceObjectsDir}/AddOnResources.stamp"
 	)
 else ()
@@ -144,8 +162,10 @@ else ()
 		DEPENDS ${AddOnResourceFiles} ${AddOnImageFiles}
 		COMMENT "Compiling resources..."
 		COMMAND ${CMAKE_COMMAND} -E make_directory "${ResourceObjectsDir}"
-		COMMAND python "${APIDevKitToolsFolderAbsolute}/CompileResources.py" "${AC_ADDON_LANGUAGE}" "${AC_API_DEVKIT_DIR}" "${AddOnSourcesFolderAbsolute}" "${AddOnResourcesFolderAbsolute}" "${ResourceObjectsDir}" "${CMAKE_BINARY_DIR}/$<CONFIG>/${AC_ADDON_NAME}.bundle/Contents/Resources"
+		COMMAND ${Python3_EXECUTABLE} "${APIDevKitToolsFolderAbsolute}/CompileResources.py" ${CompileResourcesArgs} "${CMAKE_BINARY_DIR}/$<CONFIG>/${AC_ADDON_NAME}.bundle/Contents/Resources" --permissiveLocalization
 		COMMAND ${CMAKE_COMMAND} -E copy "${AC_API_DEVKIT_DIR}/Support/Inc/PkgInfo" "${CMAKE_BINARY_DIR}/$<CONFIG>/${AC_ADDON_NAME}.bundle/Contents/PkgInfo"
+		# Symbol des Add-ons (CFBundleIconFile); der Ressourcen-Compiler des DevKits 30 kopiert es nicht mehr.
+		COMMAND ${CMAKE_COMMAND} -E copy "${AC_API_DEVKIT_DIR}/Support/Inc/ArchiCADPlugin.icns" "${CMAKE_BINARY_DIR}/$<CONFIG>/${AC_ADDON_NAME}.bundle/Contents/Resources/ArchiCADPlugin.icns"
 		COMMAND ${CMAKE_COMMAND} -E touch "${ResourceObjectsDir}/AddOnResources.stamp"
 	)
 endif ()
@@ -182,6 +202,7 @@ if (WIN32)
 else ()
 	set_target_properties (AddOn PROPERTIES BUNDLE TRUE)
 	set_target_properties (AddOn PROPERTIES MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_LIST_DIR}/${AddOnResourcesFolder}/RFIX.mac/Info.plist")
+	set_target_properties (AddOn PROPERTIES XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "de.alexander-pfeiffer.gisloader")
 	set_target_properties (AddOn PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIG>")
 endif ()
 
@@ -208,6 +229,15 @@ else ()
 endif ()
 
 SetCompilerOptions (AddOn)
+# GSRoot-Allokatoren durchgängig nutzen (wie GenerateAddOnProject im DevKit 30):
+# GSNew.hpp und GSMalloc.hpp vor jeder Übersetzungseinheit einbinden.
+get_filename_component (GSNewHpp "${AC_API_DEVKIT_DIR}/Support/Modules/GSRoot/GSNew.hpp" REALPATH)
+get_filename_component (GSMallocHpp "${AC_API_DEVKIT_DIR}/Support/Modules/GSRoot/GSMalloc.hpp" REALPATH)
+if (WIN32)
+	target_compile_options (AddOn PRIVATE "SHELL:/FI \"${GSNewHpp}\"" "SHELL:/FI \"${GSMallocHpp}\"")
+else ()
+	target_compile_options (AddOn PRIVATE "SHELL:-include \"${GSNewHpp}\"" "SHELL:-include \"${GSMallocHpp}\"")
+endif ()
 # Testbuild: zusätzlicher JSON-Befehl gisloader.DebugExecuteJS (nie im ausgelieferten Bundle).
 option (GISLOADER_DEBUG "Debug-Befehle einbauen" OFF)
 if (GISLOADER_DEBUG)
@@ -230,9 +260,12 @@ else ()
 	get_filename_component (APIDevKitLinkLibDir "${AC_API_DEVKIT_DIR}/Support/Frameworks" ABSOLUTE)
 endif ()
 
-file (GLOB GSLinkLibFolders
-	${APIDevKitLinkLibDir}/*
-)
+if (WIN32)
+	file (GLOB GSLinkLibFolders ${APIDevKitLinkLibDir}/*)
+else ()
+	# Nur Frameworks und dylibs (DevKit 30 bringt etwa libXL.dylib mit; .DS_Store o. Ä. nicht linken).
+	file (GLOB GSLinkLibFolders ${APIDevKitLinkLibDir}/*.framework ${APIDevKitLinkLibDir}/*.dylib)
+endif ()
 foreach (linkLibFolder ${GSLinkLibFolders})
 	AddGSModuleLinkLibrary (AddOn ${linkLibFolder})
 endforeach ()

@@ -1,4 +1,4 @@
-# gisloader für Cinema 4D 2025/2026
+# gisloader für Cinema 4D 2025 bis 2027
 
 Das Plugin holt Exporte deines gisloader-Kontos nach Cinema 4D: der Export
 kommt unter ein Null-Objekt „gisloader · Ort“, die Georeferenz (CRS,
@@ -104,7 +104,7 @@ je Material gefunden hat, steht im Protokoll.
 
 ## Installation
 
-Voraussetzung: Cinema 4D 2025 oder 2026.
+Voraussetzung: Cinema 4D 2025, 2026 oder 2027.
 
 1. Zip von der [Plugin-Seite](/plugins) laden.
 2. Entpacken und den Ordner `gisloader` in den Plugin-Ordner legen:

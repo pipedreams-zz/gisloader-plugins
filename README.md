@@ -1,6 +1,6 @@
 # gisloader-Plugins
 
-Plugins für **Blender**, **Cinema 4D 2025/2026**, **Rhino 8** und **Archicad 28**, die fertige Exporte von
+Plugins für **Blender**, **Cinema 4D 2025 bis 2027**, **Rhino 8 und 9** und **Archicad 30**, die fertige Exporte von
 [gisloader](https://gisloader.ampsrvr.xyz) direkt ins 3D-Programm holen: mit
 Georeferenz (CRS und Ursprung), Ebenen als Collections beziehungsweise
 Null-Objekte und einer lokalen Brücke für den Knopf „An Blender senden“ /
@@ -12,15 +12,15 @@ Fertige Zips liegen unter [Releases](../../releases). Die jeweils aktuelle
 Fassung gibt es auch auf der [Plugin-Seite](https://gisloader.ampsrvr.xyz/plugins)
 der Web-App.
 
-| Plugin    | Ordner         | Voraussetzung                               | Brücke      |
-| --------- | -------------- | ------------------------------------------- | ----------- |
-| Blender   | `dcc/blender`  | Blender 3.6 oder neuer (Erweiterung ab 4.2) | 47800–47809 |
-| Cinema 4D | `dcc/cinema4d` | Cinema 4D 2025 oder 2026                    | 47810–47819 |
-| Rhino 8   | `dcc/rhino`    | Rhino 8 (Python 3), Paket `.yak`            | 47820–47829 |
-| Archicad  | `dcc/archicad` | Archicad 28 (macOS, Windows)                | Palette     |
+| Plugin    | Ordner         | Voraussetzung                            | Brücke      |
+| --------- | -------------- | ---------------------------------------- | ----------- |
+| Blender   | `dcc/blender`  | Blender 3.6 bis 5.3 (Erweiterung ab 4.2) | 47800–47809 |
+| Cinema 4D | `dcc/cinema4d` | Cinema 4D 2025 bis 2027                  | 47810–47819 |
+| Rhino     | `dcc/rhino`    | Rhino 8 oder 9, Paket `.yak` je Version  | 47820–47829 |
+| Archicad  | `dcc/archicad` | Archicad 30 (macOS ab 14.1, Windows)     | Palette     |
 
 Die Zips heißen `gisloader_<plugin>-<zielprogramm>_v<version>_<datum>.zip`,
-etwa `gisloader_archicad-28_v0.1.15_2026-11-08.zip` für Archicad 28.
+etwa `gisloader_archicad-30_v0.1.16_2026-12-08.zip` für Archicad 30.
 
 Jedes Plugin zählt seine Version eigenständig; Releases tragen ein Datum und
 nennen die enthaltenen Versionen. Jede Plugin-Version hat einen Tag

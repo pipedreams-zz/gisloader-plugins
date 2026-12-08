@@ -1,5 +1,5 @@
 #! python 3
-"""gisloader für Rhino 8 ohne Plugin: lädt die Bibliothek aus lib/ neben dieser Datei."""
+"""gisloader für Rhino 8 und 9 ohne Plugin: lädt die Bibliothek aus lib/ neben dieser Datei."""
 import os
 import sys
 

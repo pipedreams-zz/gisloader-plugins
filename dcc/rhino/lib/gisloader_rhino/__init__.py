@@ -1,5 +1,5 @@
 """
-gisloader für Rhino 8: Exporte des Kontos abholen und mit Georeferenz
+gisloader für Rhino 8 und 9: Exporte des Kontos abholen und mit Georeferenz
 importieren, lokale Brücke für „An Rhino senden“ aus der Web-App.
 
 Als Plugin (Befehle `gisloader`, `gisloaderBridge`) aus dem Skriptprojekt
@@ -34,7 +34,7 @@ import System
 import Eto.Drawing as drawing
 import Eto.Forms as forms
 
-VERSION = "0.1.16"
+VERSION = "0.1.17"
 DEFAULT_SERVER = "https://gisloader.ampsrvr.xyz"
 # Rhino nimmt den ersten freien Port ab 47820 (bis +9); Blender ab 47800, Cinema 4D ab 47810.
 BRIDGE_PORT = 47820
@@ -467,6 +467,8 @@ def _flatten_building_layers(doc, new_objs, new_layers, root_id):
     kind_layers = {}
     moved = 0
     for o in new_objs:
+        # Frisch holen: das Objekt aus new_objs ist nach ModifyAttributes veraltet.
+        o = doc.Objects.FindId(o.Id) or o
         src = building_layers.get(o.Attributes.LayerIndex)
         if src is None:
             continue
@@ -542,19 +544,25 @@ def import_export(doc, p, export_id, folder=None):
             l.ParentLayerId = parent_id
     default_idx = doc.Layers.FindByFullPath("Default", -1)
     for o in new_objs:
-        attrs = o.Attributes
-        if not new_layers or attrs.LayerIndex == default_idx:
+        if not new_layers or o.Attributes.LayerIndex == default_idx:
+            attrs = o.Attributes.Duplicate()
             attrs.LayerIndex = parent_idx
-        attrs.SetUserString("gisloader_export_id", export_id)
-        if prov and prov.get("attribution"):
-            attrs.SetUserString("attribution", prov.get("attribution", ""))
-        doc.Objects.ModifyAttributes(o, attrs, True)
+            doc.Objects.ModifyAttributes(o, attrs, True)
 
     _flatten_building_layers(doc, new_objs, new_layers, parent_id)
     extras = {}
     for g in glbs:
         extras.update(_glb_node_extras(os.path.join(folder, g)))
     tagged, points = _apply_extras(doc, new_objs, extras) if extras else (0, 0)
+    # Export-ID und Quellenangabe zuletzt und direkt am Objekt: über ModifyAttributes
+    # gesetzte Benutzertexte gingen verloren (Rhino 8 und 9 geprüft).
+    attribution = (prov or {}).get("attribution") or ""
+    for obj in doc.Objects:
+        if obj.Id in ids_before:
+            continue
+        obj.Attributes.SetUserString("gisloader_export_id", export_id)
+        if attribution:
+            obj.Attributes.SetUserString("attribution", attribution)
     new_layers = [l for l in doc.Layers if l.Id not in layers_before and not l.IsDeleted]
     relinked = _relink_textures(doc, mats_before, folder, glbs)
 

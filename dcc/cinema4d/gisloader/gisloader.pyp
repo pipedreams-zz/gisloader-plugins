@@ -1,5 +1,5 @@
 """
-gisloader für Cinema 4D 2025/2026: Exporte des Kontos abholen und mit
+gisloader für Cinema 4D 2025 bis 2027: Exporte des Kontos abholen und mit
 Georeferenz importieren, lokale Brücke für „An Cinema 4D senden“.
 Menü: Extensions › gisloader.
 """

@@ -74,7 +74,9 @@ Georeferenz des Ausschnitts.
 ## Installation
 
 Voraussetzung: Archicad 30 (macOS 14.1 oder neuer, universell; Windows x64).
-Frühere Archicad-Versionen (28, 29) unterstützt das Add-on nicht mehr. Die Zip enthält
+Neue Versionen gibt es nur für Archicad 30. Für Archicad 28 bleibt Version 0.1.15
+(Knopf „Für Archicad 28“ auf der Plugin-Seite, Release 2026.11.08 im Plugin-Repo);
+Archicad 29 wird nicht unterstützt. Die Zip enthält
 `gisloader.bundle` für macOS und `win/gisloader.apx` für Windows.
 
 1. Zip von der [Plugin-Seite](/plugins) laden und entpacken.
